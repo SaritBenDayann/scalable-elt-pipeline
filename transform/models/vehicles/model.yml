@@ -1,0 +1,117 @@
+version: 2
+
+models:
+  - name: all_cars
+    description: "Staging model containing all raw vehicle data. Serves as the base for downstream transformations."
+    columns:
+      - name: vin
+        description: "Vehicle Identification Number - Unique 17-character identifier for the car."
+        tests:
+          - unique
+          - not_null
+      - name: price
+        description: "The listed selling price of the vehicle in USD."
+        tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                inclusive: true
+      - name: brand
+        description: "The manufacturer of the vehicle (e.g., Ford, Toyota)."
+      - name: model
+        description: "The specific model name of the vehicle."
+      - name: year
+        description: "The manufacturing year of the vehicle."
+        tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1886
+                max_value: 2027
+      - name: title_status
+        description: "The legal status of the vehicle's title (e.g., clean, salvage)."
+      - name: mileage
+        description: "The total distance the vehicle has been driven."
+      - name: color
+        description: "The exterior color of the vehicle."
+      - name: lot
+        description: "The inventory or auction lot number."
+      - name: state
+        description: "The US state or region where the vehicle is located."
+      - name: country
+        description: "The country where the vehicle is located."
+      - name: condition
+        description: "The physical and mechanical condition of the vehicle."
+
+  - name: brand_model_stats
+    description: "Aggregated price, year, and mileage statistics per brand and model."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - brand
+              - model
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "min_price <= max_price"
+    columns:
+      - name: brand
+        description: "The manufacturer of the vehicle."
+        tests:
+          - not_null
+      - name: model
+        description: "The specific model name."
+      - name: min_year
+        description: "The oldest manufacturing year for this brand and model."
+      - name: median_year
+        description: "The median manufacturing year for this brand and model."
+      - name: max_year
+        description: "The newest manufacturing year for this brand and model."
+      - name: min_mileage
+        description: "The lowest recorded mileage for this brand and model."
+      - name: median_mileage
+        description: "The median mileage for this brand and model."
+      - name: max_mileage
+        description: "The highest recorded mileage for this brand and model."
+      - name: min_price
+        description: "The lowest recorded price for this brand and model."
+      - name: median_price
+        description: "The median recorded price for this brand and model."
+      - name: max_price
+        description: "The highest recorded price for this brand and model."
+
+  - name: high_value_cars
+    description: "Filters the top 10% most expensive cars within each manufacturing year."
+    columns:
+      - name: year_price_percentile
+        description: "The calculated price percentile (1-10) partitioned by year. 1 represents the top 1%."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      - name: vin
+        description: "Vehicle Identification Number."
+        tests:
+          - unique
+      - name: price
+        description: "The listed selling price of the vehicle in USD."
+      - name: brand
+        description: "The manufacturer of the vehicle."
+      - name: model
+        description: "The specific model name."
+      - name: year
+        description: "The manufacturing year of the vehicle."
+      - name: title_status
+        description: "The legal status of the vehicle's title."
+      - name: mileage
+        description: "The total distance the vehicle has been driven."
+      - name: color
+        description: "The exterior color of the vehicle."
+      - name: lot
+        description: "The inventory or auction lot number."
+      - name: state
+        description: "The US state or region where the vehicle is located."
+      - name: country
+        description: "The country where the vehicle is located."
+      - name: condition
+        description: "The physical and mechanical condition of the vehicle."

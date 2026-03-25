@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: my_source
+    database: vehicle_data
+    schema: main
+    tables:
+      - name: car_inventory

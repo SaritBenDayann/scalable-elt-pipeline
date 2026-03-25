@@ -1,0 +1,6 @@
+transform:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../vehicle_data.db
